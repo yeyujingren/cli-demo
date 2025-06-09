@@ -50,7 +50,6 @@ export async function openPopoChat(
     }
     window.jsBridge.callHandler('OA_OPEN_FLOW', 'OPEN_POPO::' + JSON.stringify(info));
   } catch (err) {
-    // 处理错误
     console.error('Failed to open POPO chat:', err);
     return false;
   }
