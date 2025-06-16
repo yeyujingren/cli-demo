@@ -5,9 +5,9 @@ build_changed:
   stage: build
   image: node:18 # 根据项目需求选择镜像
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"' # 仅 main 分支触发
+    - if: '$CI_COMMIT_BRANCH == "master"' # 仅 main 分支触发
   before_script:
-    - git fetch origin main:main --depth=1 # 获取 main 分支参照
+    - git fetch origin master:master --depth=1 # 获取 main 分支参照
   script:
     - chmod +x ./build-changed.sh
     - ./build-changed.sh

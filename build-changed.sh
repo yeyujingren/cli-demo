@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # GitLab 专用配置
-REF_BRANCH="main" # 对比的分支
+REF_BRANCH="master" # 对比的分支
 CHANGED_FILES=$(git diff --name-only HEAD..origin/$REF_BRANCH 2>/dev/null || git diff --name-only HEAD)
 
 declare -A PACKAGE_MAP
