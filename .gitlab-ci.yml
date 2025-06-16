@@ -11,7 +11,11 @@ build_changed:
   script:
     - chmod +x ./build-changed.sh
     - ./build-changed.sh
+  allowe_failure: false
   cache:
     key: ${CI_COMMIT_REF_SLUG}
     paths:
       - node_modules/
+
+  tags:
+    - shared
