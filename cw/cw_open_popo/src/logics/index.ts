@@ -11,7 +11,6 @@ declare global {
   }
 }
 function jsBridgeCreator() {
-  // ceshi 
   window.jsBridge = {
     callHandler: function (name, data) {
       window.ReactNativeWebView.postMessage(
