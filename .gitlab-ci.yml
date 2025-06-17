@@ -24,6 +24,8 @@ detect_changes:
     - |
       # 获取变更文件列表
       CHANGED_FILES=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA)
+
+      echo $CHANGED_FILES | tr ' ' '\n' | sort -u | tr '\n' ' ' | xargs -n1 |
       
       # 查找包含 package.json 的修改目录
       AFFECTED_LIBS=()
