@@ -41,9 +41,9 @@ export async function openPopoChat(
   defaultMessage?: nasl.core.String,
 ) {
   try {
-    if(!window?.jsBridge?.callHandler) {
-      jsBridgeCreator();
-    }
+    // if(!window?.jsBridge?.callHandler) {
+    //   jsBridgeCreator();
+    // }
     const info = {
       guid: id,
       message: defaultMessage,
