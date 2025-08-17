@@ -1,4 +1,9 @@
+stages:
+  - build
+  - deploy
+
 build-job:
+  stage: build
   image: node
   script:
     - npm install
@@ -6,3 +11,11 @@ build-job:
   artifacts:
     paths:
       - "build/"
+
+pages:
+  stage: deploy
+  script:
+    - mv build public/
+  artifacts:
+    paths:
+      - public
