@@ -13,8 +13,8 @@ build-job:
     paths:
       - "build/"
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'  # 为合并请求的源分支的所有更改运行
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH       # 为默认分支的所有更改运行
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 lint-markdown:
   stage: test
@@ -26,8 +26,8 @@ lint-markdown:
     - markdownlint-cli2 "blog/**/*.md" "docs/**/*.md"
   allow_failure: true
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'  # 为合并请求的源分支的所有更改运行
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH       # 为默认分支的所有更改运行
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 test-html:
   stage: test
