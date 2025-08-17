@@ -39,6 +39,12 @@ build_changed_packages:
         exit 0
       fi
 
+      # 检查 lcap 依赖库存不存在，不存在的话，需要先全局安装
+      if ! command -v lcap &> /dev/null; then
+        echo "lcap not found, installing globally..."
+        npm install -g lcap
+      fi
+
       while read dir; do
         if [ -d "$dir" ]; then
           echo "Building package in $dir..."
