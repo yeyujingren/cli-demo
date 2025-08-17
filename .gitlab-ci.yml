@@ -1,55 +1,53 @@
 stages:
+  - detect
   - build
-  - test
-  - deploy
 
-build-job:
-  stage: build
-  image: node
+variables:
+  NODE_ENV: production
+  PACKAGE_BASE_DIR: packages
+
+# 临时文件保存变更的子项目路径
+.detect_changed_packages:
+  stage: detect
+  image: node:18
   script:
-    - npm install
-    - npm run build
+    - echo "Detecting changed packages..."
+    - |
+      CHANGED_DIRS=$(git diff --name-only origin/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-main}...HEAD |
+        grep "^packages/" |
+        awk -F/ '{print $1"/"$2"/"$3}' |
+        sort -u)
+      echo "Changed directories:"
+      echo "$CHANGED_DIRS"
+      echo "$CHANGED_DIRS" > changed_dirs.txt
   artifacts:
     paths:
-      - "build/"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      - changed_dirs.txt
+    expire_in: 1 hour
 
-lint-markdown:
-  stage: test
-  image: node
-  dependencies: []
-  script:
-    - npm install markdownlint-cli2 --global
-    - markdownlint-cli2 -v
-    - markdownlint-cli2 "blog/**/*.md" "docs/**/*.md"
-  allow_failure: true
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+# # 动态构建任务
+# .build_changed_packages:
+#   stage: build
+#   image: node:18
+#   needs: ["detect_changed_packages"]
+#   script:
+#     - echo "Reading changed directories..."
+#     - |
+#       if [ ! -f changed_dirs.txt ]; then
+#         echo "No changed directories file found. Exiting."
+#         exit 0
+#       fi
 
-test-html:
-  stage: test
-  image: node
-  dependencies:
-    - build-job
-  script:
-    - npm install --save-dev htmlhint
-    - npx htmlhint --version
-    - npx htmlhint build/
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'  # 为合并请求的源分支的所有更改运行
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH       # 为默认分支的所有更改运行
+#       while read dir; do
+#         echo "Building package in $dir..."
+#         cd $dir
+#         npm install
+#         npm run build
+#         cd - > /dev/null
+#       done < changed_dirs.txt
 
-pages:
-  stage: deploy
-  dependencies:
-    - build-job
-  script:
-    - mv build/ public/
-  artifacts:
-    paths:
-      - "public/"
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH      # 仅为默认分支的所有更改运行
+# # 合并请求时触发
+# workflow:
+#   rules:
+#     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+#       when: always
