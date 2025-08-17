@@ -1,13 +1,13 @@
 stages:
   - detect
-  - build
+  # - build
 
 variables:
   NODE_ENV: production
   PACKAGE_BASE_DIR: packages
 
 # 临时文件保存变更的子项目路径
-.detect_changed_packages:
+detect_changed_packages:
   stage: detect
   image: node:18
   script:
