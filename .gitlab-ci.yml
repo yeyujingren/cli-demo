@@ -1,5 +1,6 @@
 stages:
   - build
+  - test
   - deploy
 
 build-job:
@@ -11,11 +12,44 @@ build-job:
   artifacts:
     paths:
       - "build/"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'  # 为合并请求的源分支的所有更改运行
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH       # 为默认分支的所有更改运行
+
+lint-markdown:
+  stage: test
+  image: node
+  dependencies: []
+  script:
+    - npm install markdownlint-cli2 --global
+    - markdownlint-cli2 -v
+    - markdownlint-cli2 "blog/**/*.md" "docs/**/*.md"
+  allow_failure: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'  # 为合并请求的源分支的所有更改运行
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH       # 为默认分支的所有更改运行
+
+test-html:
+  stage: test
+  image: node
+  dependencies:
+    - build-job
+  script:
+    - npm install --save-dev htmlhint
+    - npx htmlhint --version
+    - npx htmlhint build/
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'  # 为合并请求的源分支的所有更改运行
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH       # 为默认分支的所有更改运行
 
 pages:
   stage: deploy
+  dependencies:
+    - build-job
   script:
-    - mv build public/
+    - mv build/ public/
   artifacts:
     paths:
-      - public
+      - "public/"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH      # 仅为默认分支的所有更改运行
