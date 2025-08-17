@@ -4,13 +4,14 @@ stages:
 
 variables:
   NODE_ENV: production
-  PACKAGE_BASE_DIR: packages
 
-# 临时文件保存变更的子项目路径
+# 检测变更的包
 detect_changed_packages:
   stage: detect
   image: node:18
   script:
+    - echo "Fetching target branch..."
+    - git fetch origin ${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-main}
     - echo "Detecting changed packages..."
     - |
       CHANGED_DIRS=$(git diff --name-only origin/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-main}...HEAD |
@@ -25,8 +26,8 @@ detect_changed_packages:
       - changed_dirs.txt
     expire_in: 1 hour
 
-# # 动态构建任务
-# .build_changed_packages:
+# 构建变更的包
+# build_changed_packages:
 #   stage: build
 #   image: node:18
 #   needs: ["detect_changed_packages"]
@@ -39,14 +40,18 @@ detect_changed_packages:
 #       fi
 
 #       while read dir; do
-#         echo "Building package in $dir..."
-#         cd $dir
-#         npm install
-#         npm run build
-#         cd - > /dev/null
+#         if [ -d "$dir" ]; then
+#           echo "Building package in $dir..."
+#           cd "$dir"
+#           npm install
+#           npm run build
+#           cd - > /dev/null
+#         else
+#           echo "Directory $dir does not exist, skipping."
+#         fi
 #       done < changed_dirs.txt
 
-# # 合并请求时触发
+# 流水线触发条件
 # workflow:
 #   rules:
 #     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
