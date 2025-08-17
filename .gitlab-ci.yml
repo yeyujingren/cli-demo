@@ -1,6 +1,6 @@
 stages:
   - detect
-  # - build
+  - build
 
 variables:
   NODE_ENV: production
@@ -27,32 +27,32 @@ detect_changed_packages:
     expire_in: 1 hour
 
 # 构建变更的包
-# build_changed_packages:
-#   stage: build
-#   image: node:18
-#   needs: ["detect_changed_packages"]
-#   script:
-#     - echo "Reading changed directories..."
-#     - |
-#       if [ ! -f changed_dirs.txt ]; then
-#         echo "No changed directories file found. Exiting."
-#         exit 0
-#       fi
+build_changed_packages:
+  stage: build
+  image: node:18
+  needs: ["detect_changed_packages"]
+  script:
+    - echo "Reading changed directories..."
+    - |
+      if [ ! -f changed_dirs.txt ]; then
+        echo "No changed directories file found. Exiting."
+        exit 0
+      fi
 
-#       while read dir; do
-#         if [ -d "$dir" ]; then
-#           echo "Building package in $dir..."
-#           cd "$dir"
-#           npm install
-#           npm run build
-#           cd - > /dev/null
-#         else
-#           echo "Directory $dir does not exist, skipping."
-#         fi
-#       done < changed_dirs.txt
+      while read dir; do
+        if [ -d "$dir" ]; then
+          echo "Building package in $dir..."
+          cd "$dir"
+          npm install
+          npm run build
+          cd - > /dev/null
+        else
+          echo "Directory $dir does not exist, skipping."
+        fi
+      done < changed_dirs.txt
 
 # 流水线触发条件
-# workflow:
-#   rules:
-#     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-#       when: always
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: always
