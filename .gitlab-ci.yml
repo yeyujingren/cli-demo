@@ -1,103 +1,12 @@
-stages:
-  - detect_changes
-  - build
-
-variables:
-  # 设置缓存目录
-  NPM_CACHE_DIR: "$CI_PROJECT_DIR/.npm"
-  # 设置构建产物目录
-  ARTIFACTS_DIR: "dist"
-
-# 缓存 node_modules 加速后续构建
-cache:
-  key: "$CI_COMMIT_REF_SLUG"
-  paths:
-    - node_modules/
-    - .npm/
-
-# 第一步：检测变更的依赖库
-detect_changes:
-  stage: detect_changes
-  tags:
-    - shared
+build-job:
+  stage: prepare
   script:
-    - |
-      # 获取变更文件列表
-      CHANGED_FILES=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA)
+    - echo "正在对比代码..."
+    - git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA
+    - echo "正在构建代码..."
 
-      echo $CHANGED_FILES | tr ' ' '\n' | sort -u | tr '\n' ' ' | xargs -n1 |
-      
-      # 查找包含 package.json 的修改目录
-      AFFECTED_LIBS=()
-      for file in $CHANGED_FILES; do
-        # 提取文件所在目录
-        dir=$(dirname "$file")
-        
-        # 向上查找包含 package.json 的目录
-        while [[ "$dir" != "." ]]; do
-          if [[ -f "$dir/package.json" ]]; then
-            # 去重并添加到受影响库列表
-            if [[ ! " ${AFFECTED_LIBS[*]} " =~ " $dir " ]]; then
-              AFFECTED_LIBS+=("$dir")
-            fi
-            break
-          fi
-          dir=$(dirname "$dir")
-        done
-      done
-      
-      # 如果没有找到变更的依赖库，则退出
-      if [ ${#AFFECTED_LIBS[@]} -eq 0 ]; then
-        echo "No affected libraries found."
-        exit 0
-      fi
-      
-      # 将受影响库列表保存为变量供后续阶段使用
-      echo "Affected libraries: ${AFFECTED_LIBS[@]}"
-      echo "export AFFECTED_LIBS='${AFFECTED_LIBS[@]}'" > affected_libs.env
-  artifacts:
-    reports:
-      dotenv: affected_libs.env
-  only:
-    - master
-
-# 第二步：构建变更的依赖库
-build_libs:
-  stage: build
-  tags:
-    - shared
+deploy-prod:
+  stage: deploy
   script:
-    - |
-      if [ -z "$AFFECTED_LIBS" ]; then
-        echo "No libraries to build."
-        exit 0
-      fi
-      
-      for lib in $AFFECTED_LIBS; do
-        echo "Building library in $lib"
-        
-        cd "$lib"
-        
-        # 安装依赖
-        echo "Installing dependencies..."
-        npm ci --cache .npm --prefer-offline
-        
-        # 执行构建
-        echo "Building library..."
-        npm run build
-        
-        # 如果存在构建产物，则打包
-        if [ -d "$ARTIFACTS_DIR" ]; then
-          echo "Packaging artifacts..."
-          tar -czvf "../${lib//\//_}_build_artifacts.tar.gz" "$ARTIFACTS_DIR"
-        fi
-        
-        cd "$CI_PROJECT_DIR"
-      done
-  artifacts:
-    paths:
-      - "*.tar.gz"
-    expire_in: 1 week
-  only:
-    - master
-  needs: ["detect_changes"]
+    - echo "This job deploys something from the $CI_COMMIT_BRANCH branch."
+  environment: production
