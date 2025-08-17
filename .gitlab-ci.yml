@@ -1,4 +1,8 @@
-test-job:
+build-job:
+  image: node
   script:
-    - echo "this is my first job!"
-    - date
+    - npm install
+    - npm run build
+  artiufacts:
+    paths:
+      - "build/"
